@@ -28,7 +28,7 @@ public class InvoiceController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('DOCTOR', 'RECEPTIONIST')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR', 'RECEPTIONIST')")
     public ResponseEntity<InvoiceResponse> getInvoiceById(@PathVariable Long clinicId,
             @PathVariable Long id) {
 
@@ -37,14 +37,14 @@ public class InvoiceController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('DOCTOR', 'RECEPTIONIST')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR', 'RECEPTIONIST')")
     public ResponseEntity<List<InvoiceResponse>> getAllInvoices(@PathVariable Long clinicId) {
         List<InvoiceResponse> consultations = invoiceService.getAllInvoices(clinicId);
         return ResponseEntity.ok(consultations);
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('DOCTOR', 'RECEPTIONIST')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR', 'RECEPTIONIST')")
     public ResponseEntity<InvoiceResponse> createInvoice(
             @PathVariable Long clinicId,
             @Valid @RequestBody InvoiceCreateRequest request) {
@@ -57,7 +57,7 @@ public class InvoiceController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('DOCTOR', 'RECEPTIONIST')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR', 'RECEPTIONIST')")
     public ResponseEntity<InvoiceResponse> updateInvoice(@PathVariable Long id,
             @PathVariable Long clinicId,
             @Valid @RequestBody InvoiceUpdateRequest request) {
@@ -66,7 +66,7 @@ public class InvoiceController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('DOCTOR', 'RECEPTIONIST')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR', 'RECEPTIONIST')")
     public ResponseEntity<Void> deleteInvoice(@PathVariable Long clinicId, @PathVariable Long id) {
         invoiceService.deleteInvoice(id, clinicId);
         return ResponseEntity.noContent().build();

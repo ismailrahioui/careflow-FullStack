@@ -13,6 +13,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.careflow.appointment.AppointmentNotFoundException;
 import com.careflow.audit.AuditLogNotFoundException;
@@ -50,6 +51,15 @@ public class GlobalExceptionHandler {
         ApiError err = new ApiError();
         err.setStatus(HttpStatus.NOT_FOUND.value());
         err.setMessage(e.getMessage());
+        err.setTimestamp(Instant.now());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(err);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiError> handleNoResourceFound(NoResourceFoundException e) {
+        ApiError err = new ApiError();
+        err.setStatus(HttpStatus.NOT_FOUND.value());
+        err.setMessage("The requested resource was not found.");
         err.setTimestamp(Instant.now());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(err);
     }

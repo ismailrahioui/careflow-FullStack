@@ -37,6 +37,7 @@ const Dashboard = () => {
   const [stats, setStats] = useState(null);
   const [appointments, setAppointments] = useState([]);
   const [patients, setPatients] = useState([]);
+  const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -63,14 +64,16 @@ const Dashboard = () => {
     if (!user?.clinicId) return;
     try {
       setLoading(true);
-      const [statsRes, appRes, patRes] = await Promise.all([
+      const [statsRes, appRes, patRes, payRes] = await Promise.all([
         api.get(`/clinics/${user.clinicId}/dashboard`),
         api.get(`/clinics/${user.clinicId}/appointments`),
-        api.get(`/clinics/${user.clinicId}/patients`)
+        api.get(`/clinics/${user.clinicId}/patients`),
+        api.get(`/clinics/${user.clinicId}/payments`)
       ]);
       setStats(statsRes.data);
       setAppointments(appRes.data);
       setPatients(patRes.data);
+      setPayments(payRes.data);
       setError(null);
     } catch (err) {
       console.error('Failed to load dashboard data', err);
@@ -168,6 +171,34 @@ const Dashboard = () => {
       return isToday && app.status !== 'COMPLETED' && app.status !== 'CANCELLED';
     }).length;
   }, [appointments]);
+
+  // Calculate today's revenue (completed payments received on the current calendar date in local timezone)
+  const todayRevenue = useMemo(() => {
+    if (!payments || payments.length === 0) return 0;
+    const today = new Date();
+    const todayYear = today.getFullYear();
+    const todayMonth = today.getMonth();
+    const todayDate = today.getDate();
+
+    return payments.reduce((sum, p) => {
+      const amount = Number(p.amount || 0);
+      if (amount <= 0) return sum;
+
+      const rawDate = p.paymentDate || p.createdAt;
+      if (!rawDate) return sum;
+
+      const payDate = new Date(rawDate);
+      if (isNaN(payDate.getTime())) return sum;
+
+      const isToday = (
+        payDate.getFullYear() === todayYear &&
+        payDate.getMonth() === todayMonth &&
+        payDate.getDate() === todayDate
+      );
+
+      return isToday ? sum + amount : sum;
+    }, 0);
+  }, [payments]);
 
   // Formatted date string for header
   const formattedTodayString = useMemo(() => {
@@ -378,7 +409,7 @@ const Dashboard = () => {
           </div>
           <p className="kpi-card-label">{t('revenueToday')}</p>
           <h3 className="kpi-card-value">
-            {loading ? '...' : Number(stats?.totalRevenue ?? 0).toLocaleString()} 
+            {loading ? '...' : Number(todayRevenue).toLocaleString()} 
             <span className="kpi-currency-unit">{t('mad')}</span>
           </h3>
         </div>

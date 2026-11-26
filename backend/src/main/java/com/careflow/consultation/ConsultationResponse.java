@@ -24,24 +24,36 @@ public class ConsultationResponse {
         this.id = id;
     }
 
-    public Long getClinic() {
+    public Long getClinicId() {
         return clinicId;
+    }
+
+    public void setClinicId(Long clinicId) {
+        this.clinicId = clinicId;
+    }
+
+    public Long getPatientId() {
+        return patientId;
+    }
+
+    public void setPatientId(Long patientId) {
+        this.patientId = patientId;
+    }
+
+    public Long getAppointmentId() {
+        return appointmentId;
+    }
+
+    public void setAppointmentId(Long appointmentId) {
+        this.appointmentId = appointmentId;
     }
 
     public void setClinic(Long clinicId) {
         this.clinicId = clinicId;
     }
 
-    public Long getPatient() {
-        return patientId;
-    }
-
     public void setPatient(Long patientId) {
         this.patientId = patientId;
-    }
-
-    public Long getAppointment() {
-        return appointmentId;
     }
 
     public void setAppointment(Long appointmentId) {

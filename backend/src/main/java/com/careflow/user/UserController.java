@@ -21,7 +21,8 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponse> getuserById(@PathVariable Long clinicId,
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR', 'RECEPTIONIST')")
+    public ResponseEntity<UserResponse> getUserById(@PathVariable Long clinicId,
             @PathVariable Long id) {
 
         UserResponse user = userService.getUserById(id, clinicId);
@@ -29,12 +30,14 @@ public class UserController {
     }
 
     @GetMapping
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR', 'RECEPTIONIST')")
     public ResponseEntity<List<UserResponse>> getAllUsers(@PathVariable Long clinicId) {
         List<UserResponse> users = userService.getAllUsers(clinicId);
         return ResponseEntity.ok(users);
     }
 
     @PostMapping
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and #request.role != T(com.careflow.user.Roles).PLATFORM_ADMIN and (hasRole('DOCTOR') or (hasRole('RECEPTIONIST') and #request.role != T(com.careflow.user.Roles).DOCTOR))")
     public ResponseEntity<UserResponse> createUser(
             @PathVariable Long clinicId,
             @Valid @RequestBody UserCreateRequest request) {
@@ -47,7 +50,8 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UserResponse> updateConsultation(@PathVariable Long id,
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR', 'RECEPTIONIST')")
+    public ResponseEntity<UserResponse> updateUser(@PathVariable Long id,
             @PathVariable Long clinicId,
             @Valid @RequestBody UserUpdateRequest request) {
         UserResponse updateUser = userService.updateUser(id, clinicId, request);
@@ -55,6 +59,7 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR', 'RECEPTIONIST')")
     public ResponseEntity<Void> deleteUser(@PathVariable Long clinicId, @PathVariable Long id) {
         userService.deleteUser(id, clinicId);
         return ResponseEntity.noContent().build();

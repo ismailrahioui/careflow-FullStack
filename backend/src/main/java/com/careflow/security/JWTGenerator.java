@@ -22,6 +22,9 @@ public class JWTGenerator {
     @Value("${jwt.secret}")
     private String jwtSecret;
 
+    @Value("${jwt.expiration-ms:86400000}")
+    private long jwtExpirationMs = SecurityConstants.JWT_EXPIRATION;
+
     private SecretKey signingKey;
 
     @PostConstruct
@@ -34,10 +37,22 @@ public class JWTGenerator {
         return signingKey;
     }
 
+    public long getJwtExpirationMs() {
+        return jwtExpirationMs;
+    }
+
+    public void setJwtExpirationMs(long jwtExpirationMs) {
+        this.jwtExpirationMs = jwtExpirationMs;
+    }
+
+    public void setJwtSecret(String jwtSecret) {
+        this.jwtSecret = jwtSecret;
+    }
+
     public String generateToken(Authentication authentication) {
         String username = authentication.getName();
         Date currentDate = new Date();
-        Date expireDate = new Date(currentDate.getTime() + SecurityConstants.JWT_EXPIRATION);
+        Date expireDate = new Date(currentDate.getTime() + jwtExpirationMs);
 
         return Jwts.builder()
                 .subject(username)
@@ -54,6 +69,15 @@ public class JWTGenerator {
                 .parseSignedClaims(token)
                 .getPayload();
         return claims.getSubject();
+    }
+
+    public Date getExpirationDateFromJWT(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        return claims.getExpiration();
     }
 
     public boolean validateToken(String token) {

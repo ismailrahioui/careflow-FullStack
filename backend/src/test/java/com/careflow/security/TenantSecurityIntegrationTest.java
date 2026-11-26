@@ -1,5 +1,4 @@
 package com.careflow.security;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,6 +12,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
+import com.careflow.AbstractPostgreSqlIntegrationTest;
 import com.careflow.clinic.Clinic;
 import com.careflow.clinic.ClinicRepository;
 import com.careflow.clinic.ClinicType;
@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @Transactional
-class TenantSecurityIntegrationTest {
+class TenantSecurityIntegrationTest extends AbstractPostgreSqlIntegrationTest {
 
     @Autowired
     private WebApplicationContext context;

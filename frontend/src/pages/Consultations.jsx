@@ -129,7 +129,7 @@ const Consultations = () => {
       const q = searchQuery.toLowerCase().trim();
       if (!q) return true;
 
-      const app = appointmentsMap[c.appointmentId];
+      const app = appointmentsMap[c.appointmentId || c.appointment];
       const patient = app ? patientsMap[app.patientId] : null;
       const patientName = patient ? `${patient.firstName} ${patient.lastName}`.toLowerCase() : '';
       const doctorName = (c.doctorName || '').toLowerCase();
@@ -140,12 +140,51 @@ const Consultations = () => {
     });
   }, [consultations, filterDate, searchQuery, appointmentsMap, patientsMap]);
 
-  // Weekly count
+  // Weekly count: calculate consultations within Monday to Sunday week boundaries
   const weeklyCount = useMemo(() => {
-    const now = new Date();
-    const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-    return consultations.filter(c => c.createdAt && new Date(c.createdAt) >= oneWeekAgo).length;
-  }, [consultations]);
+    if (!consultations || consultations.length === 0) return 0;
+
+    // Helper to extract consultation date (from createdAt or linked appointment)
+    const getConsultationDate = (c) => {
+      if (c.createdAt) {
+        const d = new Date(c.createdAt);
+        if (!isNaN(d.getTime())) return d;
+      }
+      const app = appointmentsMap[c.appointmentId || c.appointment];
+      if (app?.appointmentAt) {
+        const d = new Date(app.appointmentAt);
+        if (!isNaN(d.getTime())) return d;
+      }
+      return null;
+    };
+
+    // Determine reference date:
+    // 1. If filterDate is selected, use that date's calendar week.
+    // 2. By default, always use current calendar week.
+    let refDate;
+    if (filterDate) {
+      const [y, m, d] = filterDate.split('-').map(Number);
+      refDate = new Date(y, m - 1, d);
+    } else {
+      refDate = new Date();
+    }
+
+    // Apply correct week boundaries consistently (Monday 00:00:00 through Sunday 23:59:59.999)
+    const day = refDate.getDay();
+    const diffToMonday = refDate.getDate() - day + (day === 0 ? -6 : 1);
+    const monday = new Date(refDate);
+    monday.setDate(diffToMonday);
+    monday.setHours(0, 0, 0, 0);
+
+    const sunday = new Date(monday);
+    sunday.setDate(monday.getDate() + 6);
+    sunday.setHours(23, 59, 59, 999);
+
+    return consultations.filter(c => {
+      const cDate = getConsultationDate(c);
+      return cDate && cDate >= monday && cDate <= sunday;
+    }).length;
+  }, [consultations, filterDate, appointmentsMap]);
 
   const handleOpenAddModal = () => {
     setFormData(initialFormData);
@@ -159,7 +198,7 @@ const Consultations = () => {
   const handleOpenEditModal = async (c) => {
     setFormData({
       patientId: '',
-      appointmentId: c.appointmentId || '',
+      appointmentId: c.appointmentId || c.appointment || '',
       symptoms: c.symptoms || '',
       diagnosis: c.diagnosis || '',
       treatment: c.treatment || '',
@@ -221,7 +260,7 @@ const Consultations = () => {
   };
 
   const handleViewPrescription = async (presc, c) => {
-    const app = appointmentsMap[c.appointmentId];
+    const app = appointmentsMap[c.appointmentId || c.appointment];
     const patient = app ? patientsMap[app.patientId] : null;
     setViewingPrescription({ ...presc, consultation: c, patient });
     setLoadingItems(true);
@@ -399,9 +438,9 @@ const Consultations = () => {
               </thead>
               <tbody>
                 {filteredConsultations.map((c) => {
-                  const app = appointmentsMap[c.appointmentId];
+                  const app = appointmentsMap[c.appointmentId || c.appointment];
                   const patient = app ? patientsMap[app.patientId] : null;
-                  const patientName = patient ? `${patient.firstName} ${patient.lastName}` : (c.patientName || `Patient #${c.patientId || app?.patientId || '—'}`);
+                  const patientName = patient ? `${patient.firstName} ${patient.lastName}` : (c.patientName || `Patient #${c.patientId || c.patient || app?.patientId || '—'}`);
                   const dateStr = c.createdAt ? new Date(c.createdAt).toLocaleDateString(lang === 'ar' ? 'ar-MA' : 'fr-FR', {
                     day: 'numeric', month: 'short', year: 'numeric'
                   }) : '—';
@@ -470,7 +509,7 @@ const Consultations = () => {
         <div className="consultations-sidebar-col">
           {/* Card 1: WEEKLY SUMMARY */}
           <div className="weekly-summary-card">
-            <p className="summary-card-label">{lang === 'ar' ? 'ملخص الأسبوع' : 'WEEKLY SUMMARY'}</p>
+            <p className="summary-card-label">{lang === 'ar' ? 'ملخص الأسبوع' : (lang === 'en' ? 'WEEKLY SUMMARY' : 'Résumé hebdomadaire')}</p>
             <div className="summary-big-count">
               <h2>{weeklyCount}</h2>
               <span>{lang === 'ar' ? 'استشارات' : 'consultations'}</span>
@@ -479,29 +518,29 @@ const Consultations = () => {
               <div className="summary-progress-fill" style={{ width: `${Math.min(100, weeklyCount * 15)}%` }}></div>
             </div>
             <p className="summary-subtext">
-              {weeklyCount === 0 ? (lang === 'ar' ? 'لا يوجد نشاط' : 'No activity') : `${weeklyCount} cette semaine`}
+              {weeklyCount === 0 ? (lang === 'ar' ? 'لا يوجد نشاط' : (lang === 'en' ? 'No activity' : 'Aucune activité')) : (lang === 'ar' ? `${weeklyCount} هذا الأسبوع` : (lang === 'en' ? `${weeklyCount} this week` : `${weeklyCount} cette semaine`))}
             </p>
           </div>
 
           {/* Card 2: PENDING SIGN-OFFS */}
           <div className="pending-signoffs-card">
-            <p className="summary-card-label">{lang === 'ar' ? 'في انتظار المصادقة' : 'PENDING SIGN-OFFS'}</p>
+            <p className="summary-card-label">{lang === 'ar' ? 'في انتظار المصادقة' : (lang === 'en' ? 'PENDING SIGN-OFFS' : 'En attente de validation')}</p>
             <div className="pending-item-row">
-              <span>{lang === 'ar' ? 'نتائج التحاليل' : 'Lab Results'}</span>
+              <span>{lang === 'ar' ? 'نتائج التحاليل' : (lang === 'en' ? 'Lab Results' : "Résultats d'analyses")}</span>
               <span className="pending-badge pink">3</span>
             </div>
             <div className="pending-item-row">
-              <span>{lang === 'ar' ? 'الوصفات الطبية' : 'Prescriptions'}</span>
+              <span>{lang === 'ar' ? 'الوصفات الطبية' : (lang === 'en' ? 'Prescriptions' : 'Ordonnances')}</span>
               <span className="pending-badge blue">{prescriptions.length}</span>
             </div>
           </div>
 
           {/* Card 3: Need a consultation CTA */}
           <div className="consultation-cta-card">
-            <h4>{lang === 'ar' ? 'بحاجة إلى استشارة؟' : 'Need a consultation?'}</h4>
-            <p>{lang === 'ar' ? 'أنشئ استشارة جديدة سريعاً وأرفق الوصفات الطبية للمريض.' : 'Quickly create a new consultation and attach prescription notes.'}</p>
+            <h4>{lang === 'ar' ? 'بحاجة إلى استشارة؟' : (lang === 'en' ? 'Need a consultation?' : "Besoin d'une consultation ?")}</h4>
+            <p>{lang === 'ar' ? 'أنشئ استشارة جديدة سريعاً وأرفق الوصفات الطبية للمريض.' : (lang === 'en' ? 'Quickly create a new consultation and attach prescription notes.' : 'Créez rapidement une nouvelle consultation et joignez les ordonnances du patient.')}</p>
             <button className="btn-start-consultation" onClick={handleOpenAddModal}>
-              + {lang === 'ar' ? 'بدء استشارة' : 'Start Consultation'}
+              + {lang === 'ar' ? 'بدء استشارة' : (lang === 'en' ? 'Start Consultation' : 'Commencer une consultation')}
             </button>
           </div>
         </div>

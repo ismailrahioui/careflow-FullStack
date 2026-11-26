@@ -27,20 +27,21 @@ public class ClinicController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
     public ResponseEntity<List<ClinicResponse>> getAllClinics() {
         List<ClinicResponse> clinics = clinicService.getAllClinics();
         return ResponseEntity.ok(clinics);
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('DOCTOR')")
     public ResponseEntity<ClinicResponse> createClinic(@Valid @RequestBody ClinicCreateRequest request) {
-
         ClinicResponse savedClinic = clinicService.createClinic(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedClinic);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("@tenantSecurity.hasClinicAccess(#id)")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#id) and hasRole('DOCTOR')")
     public ResponseEntity<ClinicResponse> updateClinic(@PathVariable Long id,
             @Valid @RequestBody ClinicUpdateRequest request) {
         ClinicResponse updateClinic = clinicService.updateClinic(id, request);
@@ -48,7 +49,8 @@ public class ClinicController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ClinicResponse> deleteClinic(@PathVariable Long id) {
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#id) and hasRole('DOCTOR')")
+    public ResponseEntity<Void> deleteClinic(@PathVariable Long id) {
         clinicService.deleteClinic(id);
         return ResponseEntity.noContent().build();
     }

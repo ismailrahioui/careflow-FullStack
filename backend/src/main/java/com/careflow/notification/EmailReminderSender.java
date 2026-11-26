@@ -27,7 +27,7 @@ public class EmailReminderSender implements ReminderSender {
 
     private final JavaMailSender mailSender;
 
-    @Value("${spring.mail.username}")
+    @Value("${spring.mail.username:noreply@careflow.com}")
     private String fromAddress;
 
     public EmailReminderSender(JavaMailSender mailSender) {
@@ -60,8 +60,9 @@ public class EmailReminderSender implements ReminderSender {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "utf-8");
 
+            String sender = (fromAddress != null && !fromAddress.isBlank()) ? fromAddress : "noreply@careflow.com";
             helper.setTo(patient.getEmail());
-            helper.setFrom(fromAddress);
+            helper.setFrom(sender);
             helper.setSubject("Appointment Reminder - " + clinicName);
             helper.setText(buildHtmlContent(patientName, clinicName, formattedDate, clinic != null ? clinic.getAddress() : null), true);
 

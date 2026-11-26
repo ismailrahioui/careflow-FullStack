@@ -27,8 +27,7 @@ public class PaymentController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('DOCTOR', 'RECEPTIONIST')")
-
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR', 'RECEPTIONIST')")
     public ResponseEntity<PaymentResponse> createPayment(
             @PathVariable Long clinicId,
             @Valid @RequestBody PaymentRequest request) {
@@ -37,8 +36,7 @@ public class PaymentController {
     }
 
     @GetMapping("/{paymentId}")
-    @PreAuthorize("hasAnyRole('DOCTOR','NURSE','RECEPTIONIST')")
-
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR','NURSE','RECEPTIONIST')")
     public ResponseEntity<PaymentResponse> getPaymentById(
             @PathVariable Long clinicId,
             @PathVariable Long paymentId) {
@@ -47,7 +45,7 @@ public class PaymentController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('DOCTOR','NURSE','RECEPTIONIST')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR','NURSE','RECEPTIONIST')")
     public ResponseEntity<List<PaymentResponse>> getAllPayments(
             @PathVariable Long clinicId) {
         List<PaymentResponse> responses = paymentService.getAllPayments(clinicId);
@@ -55,8 +53,7 @@ public class PaymentController {
     }
 
     @DeleteMapping("/{paymentId}")
-    @PreAuthorize("hasAnyRole('DOCTOR', 'RECEPTIONIST')")
-
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR', 'RECEPTIONIST')")
     public ResponseEntity<Void> deletePayment(
             @PathVariable Long clinicId,
             @PathVariable Long paymentId) {

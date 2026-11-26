@@ -15,7 +15,7 @@ public class User {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "clinic_id", nullable = false)
+    @JoinColumn(name = "clinic_id")
     private Clinic clinic;
 
     @Column(name = "fullname")

@@ -1,18 +1,43 @@
 import React, { createContext, useState, useEffect } from 'react';
 import api from '../api';
+
 export const AuthContext = createContext();
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
   useEffect(() => {
-    // التحقق من وجود مستخدم مسجل مسبقاً عند تحديث الصفحة
+    // التحقق من وجود مستخدم مسجل مسبقاً وصلاحية التوكن عند تحديث الصفحة
     const storedUser = localStorage.getItem('user');
     const token = localStorage.getItem('token');
     if (storedUser && token) {
-      setUser(JSON.parse(storedUser));
+      try {
+        const parts = token.split('.');
+        if (parts.length === 3) {
+          const payload = JSON.parse(atob(parts[1]));
+          if (payload.exp && payload.exp * 1000 < Date.now()) {
+            // Token has expired
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            setUser(null);
+          } else {
+            setUser(JSON.parse(storedUser));
+          }
+        } else {
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          setUser(null);
+        }
+      } catch (e) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        setUser(null);
+      }
     }
     setLoading(false);
   }, []);
+
   const login = async (username, password) => {
     try {
       const response = await api.post('/auth/login', { username, password });
@@ -31,11 +56,13 @@ export const AuthProvider = ({ children }) => {
       };
     }
   };
+
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);
   };
+
   return (
     <AuthContext.Provider value={{ user, login, logout, loading }}>
       {!loading && children}

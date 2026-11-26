@@ -43,9 +43,9 @@ public class ConsultationService {
         ConsultationResponse response = new ConsultationResponse();
 
         response.setId(consultation.getId());
-        response.setClinic(consultation.getClinic().getId());
-        response.setPatient(consultation.getPatient().getId());
-        response.setAppointment(consultation.getAppointment().getId());
+        response.setClinicId(consultation.getClinic().getId());
+        response.setPatientId(consultation.getPatient().getId());
+        response.setAppointmentId(consultation.getAppointment().getId());
         if (consultation.getDoctor() != null) {
             response.setDoctorId(consultation.getDoctor().getId());
             response.setDoctorName(consultation.getDoctor().getFullName());

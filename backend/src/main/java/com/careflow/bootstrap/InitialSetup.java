@@ -56,8 +56,8 @@ public class InitialSetup implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        if (clinicRepository.count() != 0 || userRepository.count() != 0) {
-            System.out.println("Bootstrap skipped: clinic or user already exists.");
+        if (clinicRepository.count() != 0 || userRepository.existsByUsername(username)) {
+            System.out.println("Bootstrap skipped: clinic or initial doctor already exists.");
             return;
         }
 

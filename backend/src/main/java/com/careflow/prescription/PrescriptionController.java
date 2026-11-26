@@ -28,7 +28,7 @@ public class PrescriptionController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('DOCTOR')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasRole('DOCTOR')")
     public ResponseEntity<PrescriptionResponse> createPrescription(
             @PathVariable Long clinicId,
             @Valid @RequestBody PrescriptionCreateRequest request) {
@@ -36,7 +36,7 @@ public class PrescriptionController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('DOCTOR', 'NURSE', 'RECEPTIONIST')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR', 'NURSE', 'RECEPTIONIST')")
     public ResponseEntity<PrescriptionResponse> getPrescriptionById(
             @PathVariable Long clinicId,
             @PathVariable Long id) {
@@ -44,13 +44,13 @@ public class PrescriptionController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('DOCTOR', 'NURSE', 'RECEPTIONIST')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR', 'NURSE', 'RECEPTIONIST')")
     public ResponseEntity<List<PrescriptionResponse>> getAllPrescriptions(@PathVariable Long clinicId) {
         return ResponseEntity.ok(prescriptionService.getAllPrescriptions(clinicId));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('DOCTOR')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasRole('DOCTOR')")
     public ResponseEntity<PrescriptionResponse> updatePrescription(
             @PathVariable Long clinicId,
             @PathVariable Long id,
@@ -59,7 +59,7 @@ public class PrescriptionController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('DOCTOR')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasRole('DOCTOR')")
     public ResponseEntity<PrescriptionResponse> deletePrescription(
             @PathVariable Long clinicId,
             @PathVariable Long id) {
@@ -67,7 +67,7 @@ public class PrescriptionController {
     }
 
     @PostMapping("/{prescriptionId}/items")
-    @PreAuthorize("hasRole('DOCTOR')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasRole('DOCTOR')")
     public ResponseEntity<PrescriptionItemResponse> addPrescriptionItem(
             @PathVariable Long clinicId,
             @PathVariable Long prescriptionId,
@@ -76,7 +76,7 @@ public class PrescriptionController {
     }
 
     @GetMapping("/{prescriptionId}/items")
-    @PreAuthorize("hasAnyRole('DOCTOR', 'NURSE', 'RECEPTIONIST')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR', 'NURSE', 'RECEPTIONIST')")
     public ResponseEntity<List<PrescriptionItemResponse>> getPrescriptionItems(
             @PathVariable Long clinicId,
             @PathVariable Long prescriptionId) {
@@ -84,7 +84,7 @@ public class PrescriptionController {
     }
 
     @DeleteMapping("/{prescriptionId}/items/{itemId}")
-    @PreAuthorize("hasRole('DOCTOR')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasRole('DOCTOR')")
     public ResponseEntity<PrescriptionItemResponse> deletePrescriptionItem(
             @PathVariable Long clinicId,
             @PathVariable Long prescriptionId,

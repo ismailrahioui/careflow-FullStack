@@ -28,7 +28,7 @@ public class MedicalHistoryController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('DOCTOR','NURSE', 'RECEPTIONIST')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR','NURSE', 'RECEPTIONIST')")
     public ResponseEntity<MedicalHistoryResponse> getMedicalHistoryById(@PathVariable Long clinicId,
             @PathVariable Long id) {
         MedicalHistoryResponse medicalHistory = medicalHistoryService.getMedicalHistoryById(clinicId, id);
@@ -36,14 +36,14 @@ public class MedicalHistoryController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('DOCTOR','NURSE', 'RECEPTIONIST')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR','NURSE', 'RECEPTIONIST')")
     public ResponseEntity<List<MedicalHistoryResponse>> getAllByClinicId(@PathVariable Long clinicId) {
         List<MedicalHistoryResponse> medicalHistoryByClinic = medicalHistoryService.getAllByClinicId(clinicId);
         return ResponseEntity.ok(medicalHistoryByClinic);
     }
 
     @GetMapping("/patients/{patientId}")
-    @PreAuthorize("hasAnyRole('DOCTOR','NURSE', 'RECEPTIONIST')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasAnyRole('DOCTOR','NURSE', 'RECEPTIONIST')")
     public ResponseEntity<List<MedicalHistoryResponse>> getAllByPatientId(@PathVariable Long clinicId,  @PathVariable Long patientId) {
         List<MedicalHistoryResponse> medicalHistoryByPatient = medicalHistoryService.getAllByPatientId(clinicId,
                 patientId);
@@ -51,7 +51,7 @@ public class MedicalHistoryController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('DOCTOR')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasRole('DOCTOR')")
     public ResponseEntity<MedicalHistoryResponse> createConsultation(
             @PathVariable Long clinicId,
             @Valid @RequestBody MedicalHistoryCreateRequest request) {
@@ -64,7 +64,7 @@ public class MedicalHistoryController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('DOCTOR')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasRole('DOCTOR')")
     public ResponseEntity<MedicalHistoryResponse> updateConsultation(@PathVariable Long clinicId, @PathVariable Long id,
             @Valid @RequestBody MedicalHistoryUpdateRequest request) {
         MedicalHistoryResponse updateMedicalHistory = medicalHistoryService.updateMedicalHistory(clinicId, id, request);
@@ -72,7 +72,7 @@ public class MedicalHistoryController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('DOCTOR')")
+    @PreAuthorize("@tenantSecurity.hasClinicAccess(#clinicId) and hasRole('DOCTOR')")
     public ResponseEntity<Void> deleteConsultation(@PathVariable Long id,
             @PathVariable Long clinicId) {
         medicalHistoryService.deleteMedicalHistory(id, clinicId);
